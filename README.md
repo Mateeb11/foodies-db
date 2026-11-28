@@ -7,6 +7,24 @@ shapes grounded, explained recommendations at restaurant B.
 This repo owns the Postgres schema, row-level security, RPCs, Vault usage, demo seed and pgTAP tests.
 It is deployed to Supabase (Postgres 17). Only `foodies-core` talks to it.
 
+## Live demo
+
+- App: **https://foodies-taste.vercel.app** (sign in with a demo account below; password `Foodies#2026`)
+- Agent API: https://foodies-agent.onrender.com (`/health`). Free tier: it sleeps when idle, so the first
+  request after a while takes up to about a minute; the app shows a "waking up" note and retries.
+
+Demo accounts (password `Foodies#2026`):
+
+| Email | Who |
+|---|---|
+| `layla@foodies.demo` | spice lover; rated Butter Chicken 5★ at Spice Route (try "I'm at Tandoor House, what should I get?") |
+| `omar@foodies.demo` | vegetarian, peanut allergy, budget-minded |
+| `noura@foodies.demo` | gluten-free, loves salmon |
+| `faisal@foodies.demo` | burgers and grills |
+| `reem@foodies.demo` | sweet tooth |
+| `hana@foodies.demo`, `yousef@foodies.demo` | new users with no history |
+| `admin@foodies.demo` | platform admin (`/admin`: settings, conversations, feedback, users) |
+
 ## Schema
 
 Three schemas: **`public`** (exposed through the API: tables, views, RPCs), **`internal`** (helpers used

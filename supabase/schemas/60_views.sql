@@ -29,16 +29,18 @@ join public.restaurants rest on rest.id = mi.restaurant_id;
 --   unrated order line -> +0.25                weighted exp(-age_days / 45)
 --   like/dislike pref  -> term = subject       strength / 2, no decay
 --   cuisine pref       -> cuisine = subject    strength / 2, no decay
+--   spice affinity comes from starters and mains only (drinks, sides and desserts are mostly spice 0
+--   and would otherwise read as a taste for mild food)
 create view public.taste_affinity with (security_invoker = true) as
 with item_signals as (
   select
-    ri.user_id, ri.cuisine, ri.dish_family, ri.tags, ri.spice_level,
+    ri.user_id, ri.cuisine, ri.dish_family, ri.tags, ri.spice_level, ri.category,
     (ri.stars - 3) / 2.0 as signal,
     ri.rated_at as ts
   from public.rated_items ri
   union all
   select
-    o.user_id, rest.cuisine, mi.dish_family, mi.tags, mi.spice_level,
+    o.user_id, rest.cuisine, mi.dish_family, mi.tags, mi.spice_level, mi.category,
     0.25 as signal,
     o.confirmed_at as ts
   from public.orders o
@@ -50,7 +52,7 @@ with item_signals as (
 ),
 weighted as (
   select
-    s.user_id, s.cuisine, s.dish_family, s.tags, s.spice_level, s.signal, s.ts,
+    s.user_id, s.cuisine, s.dish_family, s.tags, s.spice_level, s.category, s.signal, s.ts,
     exp(-extract(epoch from (now() - s.ts)) / 86400 / 45) as weight
   from item_signals s
 ),
@@ -60,7 +62,8 @@ signals as (
   union all
   select user_id, 'cuisine' as attribute_type, cuisine as attribute_value, signal, weight, ts from weighted
   union all
-  select user_id, 'spice' as attribute_type, spice_level::text as attribute_value, signal, weight, ts from weighted
+  select user_id, 'spice' as attribute_type, spice_level::text as attribute_value, signal, weight, ts
+  from weighted where category in ('starter', 'main')
   union all
   select w.user_id, 'tag' as attribute_type, t.tag as attribute_value, w.signal, w.weight, w.ts
   from weighted w cross join lateral unnest(w.tags) as t (tag)

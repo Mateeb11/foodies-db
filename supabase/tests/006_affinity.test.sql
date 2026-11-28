@@ -1,7 +1,7 @@
 -- taste_affinity: ratings, unrated order lines and stated likes produce the expected sign and ranking.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(11);
+select plan(12);
 
 insert into auth.users (id, email) values
   ('00000006-0000-4000-a000-00000000000a', 'a6@test.local'),
@@ -72,6 +72,8 @@ select is((select count(*)::int from a where attribute_value in ('truffle', 'pea
   'superseded preferences and constraints (allergy) are not affinities');
 select ok((select score from a where attribute_type = 'cuisine' and attribute_value = 'indian') > 0,
   'ratings also roll up to cuisine');
+select is((select count(*)::int from a where attribute_type = 'spice' and attribute_value = '0'), 0,
+  'drinks (masala chai, spice 0) do not feed the spice affinity');
 
 select set_config('request.jwt.claims', '{"sub": "00000006-0000-4000-a000-00000000000b", "role": "authenticated", "app_metadata": {}}', true);
 select is((select count(*)::int from public.taste_affinity where user_id = '00000006-0000-4000-a000-00000000000a'), 0,
