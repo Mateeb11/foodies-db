@@ -123,6 +123,14 @@ supabase db push --include-seed     # or: psql "$SUPABASE_DB_URL" -f supabase/se
 
 The seed is for a fresh database only (it inserts fixed demo users).
 
+To put the demo accounts back to the seed after testing (removes conversations, orders, ratings and
+preferences created after the seed ran, revives seed preferences that were changed, clears cached
+summaries and orphaned ADK sessions):
+
+```sh
+psql "$SUPABASE_DB_URL" -f scripts/reset-demo.sql
+```
+
 ## Demo accounts
 
 Password for all: **`Foodies#2026`**.
