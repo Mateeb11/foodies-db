@@ -1,7 +1,7 @@
 -- Admin-only settings and summaries; provider keys in Vault are never readable by users.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(24);
 
 insert into auth.users (id, email) values ('00000008-0000-4000-a000-00000000000a', 'a8@test.local');
 
@@ -24,6 +24,8 @@ select is((select genui_enabled from public.agent_settings), true, 'a user''s up
 select set_config('request.jwt.claims', '{"sub": "00000000-0000-4000-a000-000000000001", "role": "authenticated", "app_metadata": {"role": "platform_admin"}}', true);
 set local role authenticated;
 select is((select count(*)::int from public.agent_settings), 1, 'admin reads agent settings');
+select is((select model from public.agent_settings), 'google/gemini-3.5-flash-lite', 'default model is Gemini Flash-Lite');
+select ok((select persona_prompt like 'You are Foodies,%Saudi Arabic voice%' from public.agent_settings), 'default persona is seeded');
 select lives_ok($$update public.agent_settings set genui_enabled = false, model = 'google/gemini-3.8-pro'$$, 'admin updates settings');
 select is((select model from public.agent_settings), 'google/gemini-3.8-pro', 'the update sticks');
 select lives_ok($$insert into public.user_summaries (user_id, summary, model)

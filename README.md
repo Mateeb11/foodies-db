@@ -9,11 +9,12 @@ It is deployed to Supabase (Postgres 17). Only `foodies-core` talks to it.
 
 ## Live demo
 
-- App: **https://foodies-taste.vercel.app** (sign in with a demo account below; password `Foodies#2026`)
+- App: **https://foodies-taste.vercel.app** (sign in with a demo account below; credentials are provided
+  privately with the submission)
 - Agent API: https://foodies-agent.onrender.com (`/health`). Free tier: it sleeps when idle, so the first
   request after a while takes up to about a minute; the app shows a "waking up" note and retries.
 
-Demo accounts (password `Foodies#2026`):
+Demo accounts (credentials are provided privately with the submission):
 
 | Email | Who |
 |---|---|
@@ -42,7 +43,7 @@ by policies and RPCs, never exposed) and **`adk`** (empty; the agent's session s
 | `orders`, `order_items` | Orders with name/price snapshots per line |
 | `ratings` | 1–5 stars per order line |
 | `user_summaries` | Cached AI-generated profile summary (admin only) |
-| `agent_settings` | Single row: provider, model, reasoning, GenUI toggle, persona prompt |
+| `agent_settings` | Single row: provider, model, reasoning, GenUI toggle, persona prompt. Column defaults are the product defaults: OpenRouter `google/gemini-3.5-flash-lite` (Gemini Flash-Lite, latest) and the full "Foodies" brand persona (English + Saudi Arabic voice); the seed inserts only `id = 1` |
 
 | View | Purpose |
 |---|---|
@@ -106,7 +107,7 @@ Requires the [Supabase CLI](https://supabase.com/docs/guides/local-development/c
 ```sh
 supabase start      # if the PostgREST image for the linked version is missing: supabase start -x postgrest
 supabase db reset   # apply migrations + seed
-supabase test db    # 9 pgTAP files, 139 tests
+supabase test db    # 9 pgTAP files, 142 tests
 ```
 
 Changing the schema: edit `supabase/schemas/*.sql`, then follow
@@ -133,7 +134,7 @@ psql "$SUPABASE_DB_URL" -f scripts/reset-demo.sql
 
 ## Demo accounts
 
-Password for all: **`Foodies#2026`**.
+Credentials are provided privately with the submission.
 
 | Email | Who | Story |
 |---|---|---|

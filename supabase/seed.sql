@@ -609,7 +609,5 @@ select pg_temp.seed_order('00000000-0000-4000-a000-000000000015', 'qahwa-crumb',
 alter table public.messages enable trigger messages_bump_conversation;
 
 -- 5. Agent settings --------------------------------------------------------------------------------
-insert into public.agent_settings (id, persona_prompt) values (1,
-  'You are Foodies, a warm and concise food-ordering assistant. Help the user pick something they will '
-  || 'love at the restaurant they are at, explain *why* in one short line, and make ordering effortless. '
-  || 'Ask at most one clarifying question at a time. Keep replies short.');
+-- Defaults (model, persona) come from the column defaults in schemas/50_settings.sql.
+insert into public.agent_settings (id) values (1);
