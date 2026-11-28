@@ -131,7 +131,7 @@ docker run --rm -e DATABASE_URL="postgresql://..." -e SEED=true foodies-db-migra
 |---|---|
 | `DATABASE_URL` | Privileged connection string (the `postgres` user; Supabase session pooler or direct). From a container, a local `supabase start` database is `postgresql://postgres:postgres@host.docker.internal:54322/postgres` |
 | `SEED` | `true`: load `supabase/seed.sql` (demo users, restaurants, menus). Skipped if the database already has restaurants |
-| `DEMO_DATA` | `true`: run `scripts/reset-demo.sql` (recorded demo history). Needs the `adk` tables, which the agent creates on first start |
+| `DEMO_DATA` | `true`: run `scripts/reset-demo.sql` (recorded demo history). Needs the `adk` tables, which the agent creates on first start (also on a local `supabase start` database: the seed uses the hosted project's restaurant and dish ids) |
 
 Applied versions are recorded in `supabase_migrations.schema_migrations`, the table the Supabase CLI uses, so
 re-running is a no-op and `supabase db push` agrees on what is already applied.
@@ -160,7 +160,9 @@ agent creates on first start:
 psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f scripts/reset-demo.sql
 ```
 
-`supabase/seed.sql` still seeds a short stub history for a fresh local database (the pgTAP tests use it).
+`supabase/seed.sql` still seeds a short stub history for a fresh local database (the pgTAP tests use it). Its restaurants and dishes
+have the hosted project's ids, so `reset-demo.sql` (or the migrator with `DEMO_DATA=true`) also loads the recorded
+history into a local `supabase start` database once the agent has created the `adk` tables.
 
 ## Demo accounts
 
