@@ -1,5 +1,6 @@
 -- Foodies demo seed. Generated once, then committed; runs on a fresh database only (supabase db reset).
--- All demo accounts share the password Foodies#2026. Fictional restaurants in Riyadh. Prices in SAR.
+-- Password below is for local development only; hosted accounts use a private password.
+-- Every local demo account shares the local password Foodies#2026. Fictional restaurants in Riyadh. Prices in SAR.
 
 -- 1. Auth users (a trigger creates their public.profiles rows) -----------------------------------
 insert into auth.users (
