@@ -1,32 +1,26 @@
--- Put the demo accounts back to the seed: remove everything created after the seed ran
--- (conversations, messages, orders, ratings, preferences, cached summaries, ADK sessions) and revive
--- seed preferences that a later change superseded or retracted.
--- Run against the hosted project with a privileged connection, e.g. `psql "$SUPABASE_DB_URL" -f scripts/reset-demo.sql`.
+-- Put the demo accounts back to the recorded demo state:
+--   1. wipe every demo user's data (conversations, messages, feedback, preferences, orders, ratings,
+--      cached summaries and ADK sessions/state); accounts and profiles stay untouched,
+--   2. load supabase/demo-data.sql: the five personas' real history (recorded through the product),
+--      with timestamps relative to now so it always reads "2 days ago … 4 weeks ago",
+--   3. Hana and Yousef stay empty.
+-- Run against the hosted project with a privileged connection, from the repo root:
+--   psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f scripts/reset-demo.sql
+-- Needs the `adk` schema, which the agent creates on its first start.
 begin;
 
-create temp table cutoff on commit drop as
-select max(created_at) + interval '2 minutes' as at
-from public.profiles
-where email like '%@foodies.demo';
+create temp table demo_users on commit drop as
+select id from public.profiles where email like '%@foodies.demo' and email <> 'admin@foodies.demo';
 
--- Seed preferences changed after the seed: back to active (only active rows get superseded/retracted).
-update public.user_preferences p
-set status = 'active', superseded_by = null
-from cutoff c
-where p.created_at <= c.at and p.updated_at > c.at and p.status <> 'active';
+delete from adk.sessions where app_name = 'foodies' and user_id in (select id::text from demo_users);  -- events cascade
+delete from adk.user_states where app_name = 'foodies' and user_id in (select id::text from demo_users);
+update public.user_preferences set superseded_by = null where user_id in (select id from demo_users);
+delete from public.user_preferences where user_id in (select id from demo_users);
+delete from public.ratings where user_id in (select id from demo_users);
+delete from public.orders where user_id in (select id from demo_users);                -- order lines cascade
+delete from public.conversations where user_id in (select id from demo_users);         -- messages, feedback cascade
+delete from public.user_summaries where user_id in (select id from demo_users);
 
-update public.user_preferences p set superseded_by = null
-from cutoff c where p.created_at > c.at;
-delete from public.user_preferences p using cutoff c where p.created_at > c.at;
-
-delete from public.ratings r using cutoff c where r.created_at > c.at;
-delete from public.orders o using cutoff c where o.created_at > c.at;  -- order lines cascade
-delete from public.messages m using cutoff c where m.created_at > c.at;
-delete from public.conversations v using cutoff c where v.created_at > c.at;
-delete from public.user_summaries;
-
--- ADK sessions whose conversation no longer exists (session id = conversation id).
-delete from adk.sessions s
-where not exists (select 1 from public.conversations v where v.id::text = s.id);
+\ir ../supabase/demo-data.sql
 
 commit;

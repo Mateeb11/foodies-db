@@ -124,13 +124,22 @@ supabase db push --include-seed     # or: psql "$SUPABASE_DB_URL" -f supabase/se
 
 The seed is for a fresh database only (it inserts fixed demo users).
 
-To put the demo accounts back to the seed after testing (removes conversations, orders, ratings and
-preferences created after the seed ran, revives seed preferences that were changed, clears cached
-summaries and orphaned ADK sessions):
+The hosted demo accounts carry **real history**: the five personas' conversations (full transcripts with
+the generative-UI cards), served and rated orders and evolving preferences were recorded by driving the
+deployed agent API exactly like the web app (chat, Confirm, ratings), then exported to
+[`supabase/demo-data.sql`](supabase/demo-data.sql) together with the matching ADK sessions, so old chats
+can be continued. Timestamps are stored relative to load time, so the history always reads "2 days ago …
+4 weeks ago".
+
+To put the hosted demo back to that state after testing (wipes every demo user's data, keeps accounts
+and profiles, loads `demo-data.sql`; Hana and Yousef end up empty). Needs the `adk` schema, which the
+agent creates on first start:
 
 ```sh
-psql "$SUPABASE_DB_URL" -f scripts/reset-demo.sql
+psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -f scripts/reset-demo.sql
 ```
+
+`supabase/seed.sql` still seeds a short stub history for a fresh local database (the pgTAP tests use it).
 
 ## Demo accounts
 
@@ -139,11 +148,11 @@ Credentials are provided privately with the submission.
 | Email | Who | Story |
 |---|---|---|
 | `admin@foodies.demo` | Platform admin | Settings, logs, feedback, user profiles |
-| `layla@foodies.demo` | Spice lover | Rated Butter Chicken 5★ at Spice Route → Murgh Makhani at Tandoor House |
-| `omar@foodies.demo` | Vegetarian, peanut allergy, budget 45 | Peanut and meat dishes hidden; Chana Masala at Spice Route |
-| `noura@foodies.demo` | Coeliac, loves salmon | Only gluten-free items at Bella Napoli; Grilled Salmon |
-| `faisal@foodies.demo` | Burgers and grills | Double Smash 5★ at Ember → Classic Smash at Smash Lab |
-| `reem@foodies.demo` | Sweet tooth | Pistachio Kunafa 5★ at Najd Kitchen → Kunafa Nabulsieh at Cedar & Olive |
+| `layla@foodies.demo` | Spice lover (medium → very hot) | Rated Butter Chicken 5★ at Spice Route → Murgh Makhani at Tandoor House |
+| `omar@foodies.demo` | Vegetarian, peanut allergy, budget 35 → 50, mixes Arabic | Peanut and meat dishes hidden; Chana Masala at Spice Route |
+| `noura@foodies.demo` | Coeliac, loves salmon, mild → medium | Only gluten-free items at Bella Napoli; Grilled Salmon |
+| `faisal@foodies.demo` | Burgers and grills, went dairy-free | Double Smash 5★ at Ember; dairy dishes hidden from then on |
+| `reem@foodies.demo` | Sweet tooth, writes in Saudi Arabic | Pistachio Kunafa 5★ at Najd Kitchen → Kunafa Nabulsieh at Cedar & Olive |
 | `hana@foodies.demo`, `yousef@foodies.demo` | Empty | Build a profile from zero |
 
 Menu notes and the one added dish family: [`docs/menu.md`](docs/menu.md).
