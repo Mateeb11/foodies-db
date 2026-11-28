@@ -115,6 +115,27 @@ Changing the schema: edit `supabase/schemas/*.sql`, then follow
 (`supabase db schema declarative sync --no-apply --name <name>`, review, reset, test, drift check, bump
 `supabase/SCHEMA_VERSION` for exposed changes).
 
+## Run with Docker (migrator)
+
+The `Dockerfile` builds a small migrator image (Alpine + `psql`, non-root). It does not run a database: it applies
+`supabase/migrations` to whatever Postgres-compatible Supabase database `DATABASE_URL` points at, so it can set up
+any Supabase project. A full local Supabase stack still comes from `supabase start` (which itself runs on Docker).
+
+```sh
+docker build -t foodies-db-migrator .
+docker run --rm -e DATABASE_URL="postgresql://..." foodies-db-migrator                # migrations only
+docker run --rm -e DATABASE_URL="postgresql://..." -e SEED=true foodies-db-migrator   # + seed (fresh database)
+```
+
+| Var | Meaning |
+|---|---|
+| `DATABASE_URL` | Privileged connection string (the `postgres` user; Supabase session pooler or direct). From a container, a local `supabase start` database is `postgresql://postgres:postgres@host.docker.internal:54322/postgres` |
+| `SEED` | `true`: load `supabase/seed.sql` (demo users, restaurants, menus). Skipped if the database already has restaurants |
+| `DEMO_DATA` | `true`: run `scripts/reset-demo.sql` (recorded demo history). Needs the `adk` tables, which the agent creates on first start |
+
+Applied versions are recorded in `supabase_migrations.schema_migrations`, the table the Supabase CLI uses, so
+re-running is a no-op and `supabase db push` agrees on what is already applied.
+
 ## Deploy
 
 ```sh
